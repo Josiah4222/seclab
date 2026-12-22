@@ -1,0 +1,30 @@
+rules:
+  - id: flask-sqli
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Request data reaches a SQL query string
+    pattern-sources:
+      - pattern: flask.request.args.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $DB.execute($Q, ...)
+          - focus-metavariable: $Q
+  - id: flask-path-traversal
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Request data reaches send_file
+    pattern-sources:
+      - pattern: flask.request.args.get(...)
+    pattern-sinks:
+      - pattern: flask.send_file(...)
+  - id: flask-open-redirect
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: Request data reaches redirect
+    pattern-sources:
+      - pattern: flask.request.args.get(...)
+    pattern-sinks:
+      - pattern: flask.redirect(...)
