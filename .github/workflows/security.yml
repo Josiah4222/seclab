@@ -31,7 +31,7 @@ jobs:
 
       - name: Semgrep
         if: ${{ !cancelled() }}
-        run: semgrep scan --config p/python --config p/flask --config p/security-audit --error app/
+        run: semgrep scan --config p/python --config p/flask --config p/owasp-top-ten --config p/cwe-top-25 --config p/security-audit --error .
 
       - name: Dependencies
         if: ${{ !cancelled() }}
