@@ -1,0 +1,38 @@
+name: security
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install scanners
+        run: pip install bandit semgrep pip-audit
+
+      - name: Gitleaks (secrets)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact
+
+      - name: Bandit (Python)
+        if: ${{ !cancelled() }}
+        run: bandit -r app -ll
+
+      - name: Semgrep
+        if: ${{ !cancelled() }}
+        run: semgrep scan --config p/python --config p/flask --config p/security-audit --error app/
+
+      - name: Dependencies
+        if: ${{ !cancelled() }}
+        run: pip-audit -r requirements.txt
