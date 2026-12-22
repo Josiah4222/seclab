@@ -36,3 +36,11 @@ jobs:
       - name: Dependencies
         if: ${{ !cancelled() }}
         run: pip-audit -r requirements.txt
+
+      - name: Snyk Code
+        if: ${{ !cancelled() }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          npm install -g snyk
+          snyk code test
